@@ -82,6 +82,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/dashboard.js":
             return self.respond(200, (ROOT / "quantum_loop/dashboard.js").read_bytes(), "application/javascript; charset=utf-8")
+        if path == "/nexus":
+            return self.respond(200, (ROOT / "nexus.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/nexus.js":
+            return self.respond(200, (ROOT / "quantum_loop/nexus.js").read_bytes(), "application/javascript; charset=utf-8")
         if path == "/api/status":
             return self.respond(200, status())
         if path == "/api/session":
