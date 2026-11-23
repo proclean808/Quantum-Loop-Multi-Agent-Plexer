@@ -22,3 +22,15 @@ No credentials, device access tokens, billing data, or private receipts belong i
 3. Implement event IDs, deduplication, receipts, and verifiable status.
 4. Connect council adapters and test each provider independently.
 5. Build the Quantum Loop dashboard and connect verified backend data.
+
+## Local dashboard
+
+On the S26 Termux host, start the existing sync relay separately and then run:
+
+```sh
+python -m quantum_loop.server
+```
+
+Open http://127.0.0.1:8788 on that same phone. The dashboard checks loopback Ollama, LiveKit's listening port, and the existing relay; it can send a test event and request a response from a locally available Ollama model. Memory status is explicitly unverified, and LiveKit port availability is not proof of a working voice session.
+
+The dashboard is a local development surface, not a publicly deployable server. The existing relay has unauthenticated endpoints and permissive CORS; do not expose it or the dashboard through a public tunnel. ChatGPT/Claude memory and the remote model adapters are not wired by this dashboard. The process runs only while its host session remains active; no restart or background persistence is configured.

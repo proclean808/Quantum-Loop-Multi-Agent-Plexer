@@ -12,7 +12,15 @@
 <body><main>
 <header><strong>QUANTUM LOOP <small> / PLUGIN PLAY</small></strong><span class="badge">Prototype index</span></header>
 <div class="hero"><div class="eyebrow">PlatFormula.One · Multi-agent plexer</div><h1>Build the experience.<br>Run the loop.</h1><p>A creator-controlled workspace where a council turns a business’s authorized website and digital footprint into interactive plugin experiences, with Joyce as a configurable voice host.</p><div class="links"><a class="button" href="docs/MODEL-HANDOFF.md">Open model handoff</a><a class="button secondary" href="docs/COUNCIL-MEMORY-INTEGRATION.md">Memory integration</a></div></div>
-<div class="notice"><strong>Current state:</strong> This is a navigation and handoff prototype. It does not yet build plugins, connect models, show live device status, or operate Joyce.</div>
+<div class="notice"><strong>Local control:</strong> This page connects to services on the phone when opened through the Quantum Loop local server. The plugin builder, remote models and Joyce voice remain unverified.</div>
+<section><h2>Live local connections</h2><p id="live-status" aria-live="polite">Checking…</p><div class="grid">
+<article class="card"><h3>Sync relay</h3><strong id="relay-state">checking</strong></article>
+<article class="card"><h3>Ollama</h3><strong id="ollama-state">checking</strong></article>
+<article class="card"><h3>LiveKit</h3><strong id="livekit-state">checking</strong></article>
+<article class="card"><h3>Shared memory</h3><strong id="memory-state">not verified</strong></article>
+</div><div class="links"><button id="refresh" class="button">Refresh status</button></div></section>
+<section><h2>Local model</h2><form id="ask-form" class="card"><p><label for="model">Available Ollama model</label> <select id="model"></select></p><p><label for="prompt">Message</label><br><textarea id="prompt" required maxlength="4000" rows="4" style="width:100%"></textarea></p><button class="button" id="ask-button">Ask local model</button><pre id="answer" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre></form></section>
+<section><h2>Session relay</h2><div class="card"><form id="event-form"><p><label for="slide">Slide or step</label> <input id="slide" type="number" min="1" max="999" value="1" required></p><p><label for="note">Note</label><br><input id="note" maxlength="500" style="width:100%"></p><button class="button">Send event</button> <button type="button" class="button secondary" id="show-session">Read session</button></form><pre id="session-result" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre></div></section>
 <section><h2>The building blocks</h2><div class="grid">
 <article class="card"><span class="state">PLANNED</span><h3>Website → Experience</h3><p>Use approved website content, brand assets and services to assemble a tailored interactive experience.</p></article>
 <article class="card"><span class="state">PARTIAL</span><h3>Council &amp; memory</h3><p>Start with ChatGPT and Claude. Shared-memory permissions, authentication and round-trip verification remain open.</p></article>
@@ -23,4 +31,4 @@
 </div></section>
 <section><h2>First acceptance gate</h2><ul><li>One phone completes one observable loop; capture its trigger, handoffs and final result.</li><li>ChatGPT and Claude read the same explicitly approved synthetic memory record.</li><li>Joyce joins a test session and exchanges audio with the hosted client.</li><li>Only verified live connections are presented as ready.</li></ul></section>
 <footer>Snapshot: November 23, 2026. Statuses describe observations and open work, not live monitoring. The 48-slot architecture is a design target, not a tested capacity.</footer>
-</main></body></html>
+</main><script src="/dashboard.js" defer></script></body></html>
