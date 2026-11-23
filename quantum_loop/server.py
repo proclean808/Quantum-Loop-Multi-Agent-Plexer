@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 RELAY = "http://127.0.0.1:8090"
 OLLAMA = "http://127.0.0.1:11434"
+LLAMA = "http://127.0.0.1:8080"
+LLAMA_MODEL = "llama.cpp/local"
 MAX_BODY = 16000
 
 def request_json(url, data=None, timeout=3):
@@ -37,6 +39,11 @@ def status():
         result["services"]["ollama"] = {"state":"online", "models":[m.get("name") for m in tags.get("models", []) if m.get("name")]}
     except (OSError, ValueError, KeyError):
         result["services"]["ollama"] = {"state":"offline", "models":[]}
+    try:
+        health = request_json(LLAMA + "/health")
+        result["services"]["llama"] = {"state": "online" if health.get("status") == "ok" else "unavailable"}
+    except (OSError, ValueError):
+        result["services"]["llama"] = {"state": "offline_or_auth_required"}
     try:
         request_json(RELAY + "/api/live/session/quantum-loop-health")
         result["services"]["relay"] = {"state":"online"}
@@ -108,8 +115,13 @@ class Handler(BaseHTTPRequestHandler):
                 prompt, model = payload.get("prompt"), payload.get("model")
                 if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 4000:
                     raise ValueError("prompt must be 1–4000 characters")
-                available = status()["services"]["ollama"]["models"]
-                if not isinstance(model, str) or model not in available:
+                services = status()["services"]
+                if model == LLAMA_MODEL and services["llama"]["state"] == "online":
+                    answer = request_json(LLAMA + "/v1/chat/completions", {"model":"local", "messages":[{"role":"user","content":prompt}], "max_tokens":128, "temperature":0.2}, timeout=180)
+                    choices = answer.get("choices", [])
+                    content = choices[0].get("message", {}).get("content", "") if choices else ""
+                    return self.respond(200, {"model":model, "response":content})
+                if not isinstance(model, str) or model not in services["ollama"]["models"]:
                     raise ValueError("model not available")
                 answer = request_json(OLLAMA + "/api/generate", {"model":model, "prompt":prompt, "stream":False, "options":{"num_predict":128}}, timeout=180)
                 return self.respond(200, {"model":model, "response":answer.get("response", "")})

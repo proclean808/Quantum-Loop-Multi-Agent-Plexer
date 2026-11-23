@@ -16,12 +16,14 @@ async function refresh() {
     output('ollama-state', s.ollama.state);
     output('livekit-state', s.livekit.state);
     output('memory-state', 'ChatGPT: ' + s.chatgpt_memory.state + ' · Claude: ' + s.claude_memory.state);
+    output('llama-state', s.llama.state);
     const selected = $('model').value;
-    $('model').replaceChildren(...s.ollama.models.map(name => {
+    const models = [...(s.llama.state === 'online' ? ['llama.cpp/local'] : []), ...s.ollama.models];
+    $('model').replaceChildren(...models.map(name => {
       const option = document.createElement('option');
       option.value = name; option.textContent = name; return option;
     }));
-    if (s.ollama.models.includes(selected)) $('model').value = selected;
+    if (models.includes(selected)) $('model').value = selected;
   } catch (e) { output('live-status', 'Status unavailable: ' + e.message); }
 }
 async function session() {

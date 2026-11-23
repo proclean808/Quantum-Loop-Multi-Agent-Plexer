@@ -16,10 +16,11 @@
 <section><h2>Live local connections</h2><p id="live-status" aria-live="polite">Checking…</p><div class="grid">
 <article class="card"><h3>Sync relay</h3><strong id="relay-state">checking</strong></article>
 <article class="card"><h3>Ollama</h3><strong id="ollama-state">checking</strong></article>
+<article class="card"><h3>llama.cpp</h3><strong id="llama-state">checking</strong></article>
 <article class="card"><h3>LiveKit</h3><strong id="livekit-state">checking</strong></article>
 <article class="card"><h3>Shared memory</h3><strong id="memory-state">not verified</strong></article>
 </div><div class="links"><button id="refresh" class="button">Refresh status</button></div></section>
-<section><h2>Local model</h2><form id="ask-form" class="card"><p><label for="model">Available Ollama model</label> <select id="model"></select></p><p><label for="prompt">Message</label><br><textarea id="prompt" required maxlength="4000" rows="4" style="width:100%"></textarea></p><button class="button" id="ask-button">Ask local model</button><pre id="answer" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre></form></section>
+<section><h2>Local model</h2><form id="ask-form" class="card"><p><label for="model">Available local model</label> <select id="model"></select></p><p><label for="prompt">Message</label><br><textarea id="prompt" required maxlength="4000" rows="4" style="width:100%"></textarea></p><button class="button" id="ask-button">Ask local model</button><pre id="answer" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre></form></section>
 <section><h2>Session relay</h2><div class="card"><form id="event-form"><p><label for="slide">Slide or step</label> <input id="slide" type="number" min="1" max="999" value="1" required></p><p><label for="note">Note</label><br><input id="note" maxlength="500" style="width:100%"></p><button class="button">Send event</button> <button type="button" class="button secondary" id="show-session">Read session</button></form><pre id="session-result" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre></div></section>
 <section><h2>The building blocks</h2><div class="grid">
 <article class="card"><span class="state">PLANNED</span><h3>Website → Experience</h3><p>Use approved website content, brand assets and services to assemble a tailored interactive experience.</p></article>
