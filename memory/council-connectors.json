@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "purpose": "Shared memory access for council members",
+  "memory_backends": [
+    {
+      "id": "ai-passport",
+      "mcp_url": "https://passport.ego.ist/mcp",
+      "status": "chatgpt_connected_no_memory_pass",
+      "evidence": "AI Passport status, 2026-11-23; no peers discovered"
+    },
+    {
+      "id": "ultramemory",
+      "status": "source_present_service_not_running",
+      "evidence": "S26 source checkout inspected 2026-11-23; localhost:1933 unreachable"
+    },
+    {
+      "id": "hermes-obsidian-gemini",
+      "status": "manual_export_only",
+      "evidence": "Bridge status 2026-11-23: Gemini and Hermes not connected"
+    }
+  ],
+  "members": [
+    {"id": "gpt", "native_memory_export": "unverified", "mcp_connection": "ai-passport", "cross_agent_memory": "unverified"},
+    {"id": "claude", "native_memory_export": "unverified", "mcp_connection": "not_verified", "cross_agent_memory": "unverified"},
+    {"id": "grok", "native_memory_export": "unverified", "mcp_connection": "not_verified", "cross_agent_memory": "unverified"},
+    {"id": "gemini", "native_memory_export": "unverified", "mcp_connection": "not_verified", "cross_agent_memory": "unverified"}
+  ]
+}
