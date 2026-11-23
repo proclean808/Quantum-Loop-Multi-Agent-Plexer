@@ -1,6 +1,7 @@
 """Local-only Quantum Loop dashboard and integrations."""
 import argparse
 import json
+import time
 import os
 import re
 import socket
@@ -19,6 +20,36 @@ OLLAMA = "http://127.0.0.1:11434"
 LLAMA = "http://127.0.0.1:8080"
 LLAMA_MODEL = "llama.cpp/local"
 MAX_BODY = 16000
+YC_DATA_URL = "https://yc-oss.github.io/api/companies/all.json"
+_yc_cache = {"data": None, "loaded_at": 0}
+
+def search_yc(query, batch="", limit=20):
+    if not isinstance(query, str) or len(query) > 200 or not isinstance(batch, str) or len(batch) > 40:
+        raise ValueError("invalid search")
+    if type(limit) is not int or not 1 <= limit <= 50:
+        raise ValueError("limit must be 1–50")
+    if _yc_cache["data"] is None or time.time() - _yc_cache["loaded_at"] > 3600:
+        req = urllib.request.Request(YC_DATA_URL, headers={"Accept":"application/json"})
+        with urllib.request.urlopen(req, timeout=30) as response:
+            raw = response.read(20_000_001)
+        if len(raw) > 20_000_000:
+            raise ValueError("directory is too large")
+        records = json.loads(raw)
+        if not isinstance(records, list):
+            raise ValueError("unexpected directory format")
+        _yc_cache.update(data=records, loaded_at=time.time())
+    terms = query.casefold().split()
+    matches=[]
+    for x in _yc_cache["data"]:
+        if not isinstance(x,dict):
+            continue
+        text=" ".join(str(x.get(k,"")) for k in ("name","one_liner","batch","industry","industries","tags","all_locations")).casefold()
+        if all(term in text for term in terms) and (not batch or batch.casefold() in str(x.get("batch","")).casefold()):
+            matches.append({"name":str(x.get("name",""))[:200],"description":str(x.get("one_liner",""))[:500],"batch":str(x.get("batch",""))[:80],"slug":str(x.get("slug",""))[:200],"industry":str(x.get("industry",""))[:150]})
+    return {"source":"Unofficial yc-oss mirror of YC's public directory", "source_url":YC_DATA_URL,
+            "loaded_at":datetime.fromtimestamp(_yc_cache["loaded_at"],timezone.utc).isoformat(),
+            "total":len(matches),"results":matches[:limit]}
+
 
 def request_json(url, data=None, timeout=3):
     raw = None if data is None else json.dumps(data).encode()
@@ -107,6 +138,8 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("object required")
+            if self.path == "/api/yc-search":
+                return self.respond(200, search_yc(payload.get("query",""),payload.get("batch",""),payload.get("limit",20)))
             if self.path == "/api/memory/store":
                 allowed = {k: payload[k] for k in ("content", "category", "project", "event_id") if k in payload}
                 allowed["source"] = "dashboard-user"

@@ -27,3 +27,20 @@ $('search').addEventListener('submit',async e=>{
  e.preventDefault();
  try{const r=await api('/api/memory/recall',{query:$('query').value});show('results',r.records.length?r.records.map(x=>'['+x.category+'] '+x.content+'\n'+x.source+' · '+x.created_at).join('\n\n'):'No matching notes.');}catch(err){show('results',err.message);}
 });
+
+$('yc-search').addEventListener('submit',async e=>{
+ e.preventDefault();show('yc-count','Searching the public directory mirror…');$('yc-results').replaceChildren();
+ try {
+  const r=await api('/api/yc-search',{query:$('yc-query').value,batch:$('yc-batch').value,limit:30});
+  show('yc-count',r.total+' matches · showing '+r.results.length+' · data loaded '+new Date(r.loaded_at).toLocaleString());
+  for(const x of r.results){
+   const box=document.createElement('article');box.className='company';
+   const h=document.createElement('h3');h.textContent=x.name;
+   const p=document.createElement('p');p.textContent=x.description;
+   const meta=document.createElement('small');meta.textContent=[x.batch,x.industry].filter(Boolean).join(' · ');
+   box.append(h,p,meta);
+   if (/^[a-zA-Z0-9-]+$/.test(x.slug)){const a=document.createElement('a');a.href='https://www.ycombinator.com/companies/'+encodeURIComponent(x.slug);a.target='_blank';a.rel='noopener noreferrer';a.textContent=' · YC listing';box.append(a)}
+   $('yc-results').append(box);
+  }
+ }catch(err){show('yc-count','Directory unavailable: '+err.message)}
+});
