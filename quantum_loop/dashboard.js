@@ -46,9 +46,25 @@ $('ask-form').addEventListener('submit', async e => {
   e.preventDefault(); const button = $('ask-button'); button.disabled = true;
   output('answer', 'Waiting for the local model…');
   try {
-    const result = await api('/api/ask-local', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model:$('model').value,prompt:$('prompt').value})});
-    output('answer', result.response || '(empty response)');
+    const result = await api('/api/ask-local', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model:$('model').value,prompt:$('prompt').value,use_memory:$('use-memory').checked})});
+    output('answer', (result.response || '(empty response)') + '\n\nLocal memory records included: ' + result.memory_records_used);
   } catch (err) { output('answer', err.message); }
   finally { button.disabled = false; }
 });
 refresh();
+
+$('memory-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const result = await api('/api/memory/store', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:$('memory-content').value,category:$('memory-category').value})});
+    output('memory-result', 'Saved locally. Record: ' + result.event_id);
+    $('memory-content').value = '';
+  } catch (err) { output('memory-result', err.message); }
+});
+$('memory-search-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const result = await api('/api/memory/recall', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:$('memory-query').value})});
+    output('memory-result', result.records.length ? result.records.map(x => '[' + x.category + '] ' + x.content + '\n' + x.source + ' · ' + x.created_at).join('\n\n') : 'No matching memories on this phone.');
+  } catch (err) { output('memory-result', err.message); }
+});

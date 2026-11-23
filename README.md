@@ -34,3 +34,9 @@ python -m quantum_loop.server
 Open http://127.0.0.1:8788 on that same phone. The dashboard checks loopback Ollama, LiveKit's listening port, and the existing relay; it can send a test event and request a response from a locally available Ollama model. Memory status is explicitly unverified, and LiveKit port availability is not proof of a working voice session.
 
 The dashboard is a local development surface, not a publicly deployable server. The existing relay has unauthenticated endpoints and permissive CORS; do not expose it or the dashboard through a public tunnel. ChatGPT/Claude memory and the remote model adapters are not wired by this dashboard. The process runs only while its host session remains active; no restart or background persistence is configured.
+
+## Local memory prototype
+
+The dashboard can explicitly store and search project records in a SQLite file on the current phone. Each record includes a source, timestamp and payload hash; duplicate event IDs are detected. The user can opt in to include up to five recent local project records in a local-model request. The database is outside the repository.
+
+This is a local prototype: it does not connect AI Passport, ChatGPT, Claude, the other phone, or a hosted website. Local HTTP endpoints have no application authentication; do not store sensitive records or expose the service over a network. A verified authenticated shared-memory connection remains outstanding.
