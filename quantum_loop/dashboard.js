@@ -68,3 +68,38 @@ $('memory-search-form').addEventListener('submit', async e => {
     output('memory-result', result.records.length ? result.records.map(x => '[' + x.category + '] ' + x.content + '\n' + x.source + ' · ' + x.created_at).join('\n\n') : 'No matching memories on this phone.');
   } catch (err) { output('memory-result', err.message); }
 });
+
+/* Lead first: preflight and one synthetic loop per tab opening. No private memories. */
+let leadRunning = false;
+async function leadFirst(manual = false) {
+  if (leadRunning) return;
+  leadRunning = true;
+  const button = $('lead-run');
+  button.disabled = true;
+  output('lead-message', 'I am checking the local participants and preparing the next action.');
+  try {
+    const health = await api('/api/status');
+    const unavailable = ['relay','llama'].filter(k => health.services[k].state !== 'online');
+    if (unavailable.length) throw new Error('Local verification needs: ' + unavailable.join(', ') + '. Restore these services, then select Run local check.');
+    const last = sessionStorage.getItem('quantum-loop-lead-result');
+    if (!manual && last) {
+      const saved = JSON.parse(last);
+      output('lead-message', 'This tab already ran its opening check. Current connections respond; the previous result is shown below.');
+      output('lead-result', JSON.stringify(saved, null, 2));
+      return;
+    }
+    output('lead-message', 'I am running a synthetic task through memory, the local model and the relay, then reading back its receipt.');
+    const result = await api('/api/verify-loop', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    output('lead-result', JSON.stringify(result, null, 2));
+    if (result.status !== 'verified') throw new Error(result.error || result.message || 'Verification did not complete.');
+    sessionStorage.setItem('quantum-loop-lead-result', JSON.stringify(result));
+    output('lead-message', 'Local loop verified. Next: open NexusYC for research, or select a participant and output surface for the next integration. Apps, devices, services and models can occupy the slots.');
+  } catch (e) {
+    output('lead-message', 'Action needed: ' + e.message);
+  } finally {
+    leadRunning = false;
+    button.disabled = false;
+  }
+}
+$('lead-run').addEventListener('click', () => leadFirst(true));
+leadFirst();

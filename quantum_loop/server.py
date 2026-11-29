@@ -138,6 +138,9 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("object required")
+            if self.path == "/api/verify-loop":
+                from quantum_loop.verification import run
+                return self.respond(200, run(request_json, RELAY, LLAMA))
             if self.path == "/api/yc-search":
                 return self.respond(200, search_yc(payload.get("query",""),payload.get("batch",""),payload.get("limit",20)))
             if self.path == "/api/memory/store":
