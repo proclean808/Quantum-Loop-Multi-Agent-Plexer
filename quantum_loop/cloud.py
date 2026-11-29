@@ -11,7 +11,7 @@ def matrix():
       "contexts":[
        {"id":"A1","host":"S26 main","state":"local_runtime","executable_here":True},
        {"id":"A2","host":"S26 Knox","state":"not_verified","executable_here":False},
-       {"id":"B1","host":"S25 main","state":"server_offline_at_2026-11-29T22:44Z","executable_here":False},
+       {"id":"B1","host":"S25 main","state":"ollama_online_auth_required_dashboard_offline_at_2026-11-29T22:48Z","executable_here":False},
        {"id":"B2","host":"S25 Knox","state":"not_verified","executable_here":False}],
       "models":[{"id":k,"role":v,"state":"catalog_listed_not_execution_verified"} for k,v in MODELS.items()],
       "receipts":memory.recall(project="quantum-loop-cloud-checks",limit=12)}

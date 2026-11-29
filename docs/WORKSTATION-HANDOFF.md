@@ -14,7 +14,7 @@ One cloud test at a time per runtime. No account-wide distributed scheduler yet.
 
 ## Observed blockers
 - S26 cloud probe returned HTTP 401 on November 29: run ollama signin on that phone.
-- S25 Ollama installed but not listening at last check; Quantum Loop also not listening.
+- S25 Ollama started and /api/version returned 0.40.15. Cloud probe returned 401. Startup is not yet supervised; Quantum Loop dashboard remains offline.
 - Knox execution, Hermes/Obsidian connectivity and cloud-to-phone plugin adapter unverified.
 - LiveKit offline; Joyce is not a prerequisite for the local loop.
 - No paid plan purchase or automatic billing enabled by this setup.
