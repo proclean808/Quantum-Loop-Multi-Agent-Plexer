@@ -103,3 +103,28 @@ async function leadFirst(manual = false) {
 }
 $('lead-run').addEventListener('click', () => leadFirst(true));
 leadFirst();
+
+async function loadMatrix() {
+ try {
+  const m=await api('/api/matrix');
+  const rows=$('matrix-rows'); rows.replaceChildren();
+  for (const model of m.models) {
+   const tr=document.createElement('tr');
+   const title=document.createElement('th');title.textContent=model.role+' · '+model.id;tr.appendChild(title);
+   for (const context of m.contexts) {
+    const td=document.createElement('td');
+    if(context.executable_here) {
+     const b=document.createElement('button');b.className='button secondary';b.textContent='Test cloud connection';
+     b.addEventListener('click',async()=>{
+      b.disabled=true;output('matrix-result','Checking '+model.id+' with a synthetic prompt…');
+      try {const r=await api('/api/cloud-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.id,context:context.id})});output('matrix-result',JSON.stringify(r,null,2));}
+      catch(e){output('matrix-result',e.message);}finally{b.disabled=false;}
+     });td.appendChild(b);
+    } else td.textContent=context.state;
+    tr.appendChild(td);
+   } rows.appendChild(tr);
+  }
+  if(m.receipts.length) output('matrix-result',m.receipts[0].content);
+ } catch(e){output('matrix-result','Matrix unavailable: '+e.message);}
+}
+loadMatrix();
