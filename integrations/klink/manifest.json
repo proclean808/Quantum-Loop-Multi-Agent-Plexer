@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "name": "K-link Linux S-Quadroid",
+  "principal": "creator",
+  "adapter": "KERNEL",
+  "kernel_project": "p40c3q6ib5kvtzpp1fuaxut4",
+  "contexts": [
+    {
+      "id": "A1",
+      "device": "S26",
+      "environment": "main / Debian klink",
+      "status": "linux_tools_installed_bridge_unverified"
+    },
+    {
+      "id": "A2",
+      "device": "S26",
+      "environment": "Secure Folder",
+      "status": "unverified"
+    },
+    {
+      "id": "B1",
+      "device": "S25",
+      "environment": "main",
+      "status": "device_seen_bridge_unverified"
+    },
+    {
+      "id": "B2",
+      "device": "S25",
+      "environment": "Secure Folder",
+      "status": "unverified"
+    }
+  ],
+  "workstation": {
+    "name": "PF1-Server",
+    "status": "access_pending_user_expected_next_morning"
+  },
+  "capabilities": {
+    "hosted_browser_control": "tested",
+    "private_phone_tunnel": "blocked_local_cli_auth_not_completed",
+    "local_relay": "last_check_offline"
+  },
+  "linux_tools": {
+    "kernel": "0.55.0",
+    "websocat": "1.14.1"
+  },
+  "credentials": "none_in_repository"
+}
